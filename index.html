@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Revision Comparator | Mark edits for Word</title>
+<style>
+:root{color-scheme:light;--ink:#182535;--muted:#596776;--line:#dbe2e9;--accent:#244c68;--bg:#f4f6f8;--red:#ff0000}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1150px;margin:auto;padding:32px 24px 40px}header{margin-bottom:25px}.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:750}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.045em;line-height:1.13;margin:8px 0}h2{font-size:17px;margin:0}p{margin:6px 0 0}header p,.hint,.count,footer{color:var(--muted)}.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 8px #18253507;padding:20px;margin-bottom:16px}.section-head,.toolbar,.result-head,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.section-head{margin-bottom:14px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{min-width:0}.field label{display:flex;justify-content:space-between;align-items:baseline;font-weight:650;margin-bottom:7px}.count{font-size:12px;font-weight:400}textarea{display:block;resize:vertical;min-height:220px;width:100%;border:1px solid #c9d3de;border-radius:8px;padding:12px;font:15px/1.6 Georgia,"Times New Roman",serif;color:#111;background:#fdfefe;tab-size:4}textarea:focus,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #8db9d7;outline-offset:2px}.options{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.options label{font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center}select{font:inherit;color:var(--ink);border:1px solid #c9d3de;background:white;padding:7px;border-radius:7px}input[type=color]{width:34px;height:31px;border:1px solid #c9d3de;background:white;border-radius:5px;padding:2px;cursor:pointer}input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}.toolbar{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}button{font:inherit;font-size:13px;font-weight:650;cursor:pointer;border:1px solid #c9d3de;border-radius:7px;background:#fff;color:var(--ink);padding:9px 13px}button:hover:not(:disabled){background:#edf3f7}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button.primary:hover:not(:disabled){background:#193c57}button:disabled{cursor:not-allowed;opacity:.48}.tiny{font-size:12px;padding:6px 10px}.result-head{margin-bottom:12px}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend i{font-style:normal;color:#111}.legend .changed{color:var(--red)}.stats{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:12px}.output{min-height:145px;max-height:530px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#000;font:16px/1.7 "Times New Roman",Georgia,serif;background:#fff;padding:5px 1px 14px;tab-size:4}.output.empty{font:14px/1.6 system-ui,sans-serif;color:var(--muted);white-space:normal}.result-actions{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}.status{font-size:12px;color:var(--muted);min-height:1.5em}.warning{color:#8a4600}.hint{font-size:12px;margin-top:12px}footer{font-size:12px;line-height:1.65}footer strong{color:var(--ink)}@media(max-width:700px){main{padding:22px 12px}.panel{padding:14px}.inputs{grid-template-columns:1fr}textarea{min-height:155px}.options{gap:10px}.toolbar{align-items:flex-start}.actions{justify-content:flex-start}}@media print{header,.input-panel,.result-head,.stats,.result-actions,.hint,footer{display:none}body,main,.panel{background:white;border:none;box-shadow:none;padding:0;margin:0}.output{max-height:none;overflow:visible}}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">Academic writing utility</div><h1>Revision Comparator</h1><p>Compare two versions and export the revised text with permanent font colors — not Word Track Changes.</p></header>
+<section class="panel input-panel" aria-labelledby="input-heading">
+<div class="section-head"><h2 id="input-heading">1. Enter both versions</h2><div class="actions"><button class="tiny" id="example">Try example</button><button class="tiny" id="swap">Swap</button><button class="tiny" id="clear">Clear</button></div></div>
+<div class="inputs"><div class="field"><label for="original">Original text <span class="count" id="original-count">0 characters</span></label><textarea id="original" placeholder="Paste the original passage here…" spellcheck="false"></textarea></div><div class="field"><label for="revised">Revised text <span class="count" id="revised-count">0 characters</span></label><textarea id="revised" placeholder="Paste the updated passage here…" spellcheck="false"></textarea></div></div>
+<div class="toolbar"><div class="options"><label for="mode">Compare by <select id="mode"><option value="word" selected>Word</option><option value="character">Character</option><option value="sentence">Sentence</option></select></label><label for="color">Edit color <input type="color" id="color" value="#ff0000" aria-label="Color for changed text"></label><label for="deletions"><input type="checkbox" id="deletions"> Show deleted text</label></div><button class="primary" id="compare">Compare text</button></div>
+<p class="hint">Word mode is recommended for manuscripts. Deleted text is omitted by default. Showing deletions adds ordinary strikethrough formatting to the result and exports.</p>
+</section>
+<section class="panel" aria-labelledby="output-heading">
+<div class="result-head"><h2 id="output-heading">2. Marked revision</h2><div class="legend"><span><i>●</i> Unchanged</span><span><i class="changed">●</i> Added / replaced</span><span id="deleted-legend" hidden><i class="changed"><s>Deleted</s></i></span></div></div>
+<div id="stats" class="stats">No comparison yet</div><div id="output" class="output empty" tabindex="0" aria-label="Marked comparison result">Paste your original and revised text, then select Compare text.</div>
+<div class="toolbar result-actions"><div class="actions"><button class="primary" id="copy" disabled>Copy formatted text</button><button id="download" disabled>Export .docx</button></div><div class="status" id="status" role="status" aria-live="polite"></div></div>
+<p class="hint">In Word, paste using Keep Source Formatting if the colors are not retained. The Word export uses Times New Roman, 12 pt. Pasted content is treated as plain text; existing italics, headings, citations fields and other source formatting are not imported.</p>
+</section>
+<footer><strong>Private by design:</strong> No uploads, external scripts, API calls, tracking or stored text. All comparisons and Word files are generated on your device. Works offline after saving this HTML file.<br>Comparison is based on literal text alignment, not semantic interpretation. Moved or extensively rewritten text may be marked as new.</footer>
+</main>
+<script>
+'use strict';
+// Core diff: exact token matching with a bounded Myers shortest-edit search.
+function tokens(text,mode){
+  if(!text)return [];
+  if(typeof Intl.Segmenter==='function'){
+    const granularity=mode==='character'?'grapheme':mode;
+    return Array.from(new Intl.Segmenter(undefined,{granularity}).segment(text),x=>x.segment);
+  }
+  if(mode==='character')return Array.from(text);
+  if(mode==='sentence')return text.match(/[^.!?。！？]+[.!?。！？]*\s*|[.!?。！？]+\s*/gu)||[];
+  return text.match(/\p{L}[\p{L}\p{M}\p{N}]*|\p{N}+|\s+|[^\s]/gu)||[];
+}
+function myers(a,b){
+  const n=a.length,m=b.length,trace=[];
+  let v=new Map([[1,0]]);
+  const maxD=Math.min(n+m,1200);
+  for(let d=0;d<=maxD;d++){
+    trace.push(v);const next=new Map();
+    for(let k=-d;k<=d;k+=2){
+      let x=k===-d||(k!==d&&(v.get(k-1)??-Infinity)<(v.get(k+1)??-Infinity))?(v.get(k+1)??0):(v.get(k-1)??0)+1;
+      let y=x-k;
+      while(x<n&&y<m&&a[x]===b[y]){x++;y++}
+      next.set(k,x);
+      if(x>=n&&y>=m){
+        const edits=[];let X=n,Y=m;
+        for(let D=d;D>=0;D--){
+          const vv=trace[D],K=X-Y;
+          const prevK=K===-D||(K!==D&&(vv.get(K-1)??-Infinity)<(vv.get(K+1)??-Infinity))?K+1:K-1;
+          const prevX=vv.get(prevK)??0,prevY=prevX-prevK;
+          while(X>prevX&&Y>prevY){edits.push({type:'equal',text:a[--X]});Y--}
+          if(D===0)break;
+          if(X===prevX)edits.push({type:'add',text:b[--Y]});else edits.push({type:'del',text:a[--X]});
+        }
+        return edits.reverse();
+      }
+    }
+    v=next;
+  }
+  return null;
+}
+function compareTexts(original,revised,mode){
+  const a=tokens(original,mode),b=tokens(revised,mode);
+  let start=0,end=0;
+  while(start<a.length&&start<b.length&&a[start]===b[start])start++;
+  while(end<a.length-start&&end<b.length-start&&a[a.length-1-end]===b[b.length-1-end])end++;
+  const aa=a.slice(start,a.length-end),bb=b.slice(start,b.length-end);
+  const tag=(items,type)=>items.map(text=>({type,text}));
+  let mid=aa.length===0?tag(bb,'add'):bb.length===0?tag(aa,'del'):myers(aa,bb);
+  const fallback=mid===null;
+  if(fallback)mid=tag(aa,'del').concat(tag(bb,'add'));
+  const all=tag(a.slice(0,start),'equal').concat(mid,tag(a.slice(a.length-end),'equal'));
+  const counts={equal:0,add:0,del:0};const runs=[];
+  for(const op of all){if(/\S/u.test(op.text))counts[op.type]++;const last=runs[runs.length-1];if(last&&last.type===op.type)last.text+=op.text;else runs.push({...op})}
+  return {runs,counts,fallback};
+}
+function visibleRuns(result,showDeleted){return result.runs.filter(r=>showDeleted||r.type!=='del')}
+const xmlEscape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const xmlClean=s=>Array.from(s).filter(c=>{const n=c.codePointAt(0);return n===9||n===10||n===13||n>=32&&n<=0xd7ff||n>=0xe000&&n<=0xfffd||n>=0x10000&&n<=0x10ffff}).join('');
+function paragraphs(runs){const ps=[[]];for(const run of runs){const pieces=run.text.split('\n');pieces.forEach((text,i)=>{if(i)ps.push([]);if(text)ps[ps.length-1].push({type:run.type,text})})}return ps}
+function markup(runs,color){return '<html><body><div style="font-family:Times New Roman,serif;font-size:12pt;color:#000000">'+paragraphs(runs).map(p=>'<p style="margin:0;white-space:pre-wrap">'+(p.length?p.map(r=>'<span style="color:'+(r.type==='equal'?'#000000':color)+';'+(r.type==='del'?'text-decoration:line-through;':'')+'white-space:pre-wrap">'+xmlEscape(r.text).replace(/\t/g,'&#9;')+'</span>').join(''):'<br>')+'</p>').join('')+'</div></body></html>'}
+// Native, dependency-free OOXML export. ZIP method 0 (stored), CRC32.
+const encoder=new TextEncoder();
+const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function zip(files){
+  const chunks=[],directory=[];let offset=0,centralSize=0;
+  function record(size){const bytes=new Uint8Array(size),v=new DataView(bytes.buffer);return {bytes,u16:(i,n)=>v.setUint16(i,n,true),u32:(i,n)=>v.setUint32(i,n,true)}}
+  for(const [path,text] of Object.entries(files)){
+    const name=encoder.encode(path),data=encoder.encode(text),crc=crc32(data),h=record(30),c=record(46);
+    h.u32(0,0x04034b50);h.u16(4,20);h.u16(6,0x800);h.u16(12,33);h.u32(14,crc);h.u32(18,data.length);h.u32(22,data.length);h.u16(26,name.length);
+    c.u32(0,0x02014b50);c.u16(4,20);c.u16(6,20);c.u16(8,0x800);c.u16(14,33);c.u32(16,crc);c.u32(20,data.length);c.u32(24,data.length);c.u16(28,name.length);c.u32(42,offset);
+    chunks.push(h.bytes,name,data);directory.push(c.bytes,name);offset+=h.bytes.length+name.length+data.length;centralSize+=c.bytes.length+name.length;
+  }
+  const e=record(22);e.u32(0,0x06054b50);e.u16(8,Object.keys(files).length);e.u16(10,Object.keys(files).length);e.u32(12,centralSize);e.u32(16,offset);
+  return new Blob([...chunks,...directory,e.bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function makeDocx(runs,color){
+  const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const pXml=paragraphs(runs).map(p=>'<w:p><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr>'+p.map(r=>{
+    const rgb=r.type==='equal'?'000000':color.slice(1).toUpperCase();
+    const body=xmlClean(r.text).split('\t').map((s,i)=>(i?'<w:tab/>':'')+(s?'<w:t xml:space="preserve">'+xmlEscape(s)+'</w:t>':'')).join('');
+    return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:color w:val="'+rgb+'"/>'+(r.type==='del'?'<w:strike/>':'')+'</w:rPr>'+body+'</w:r>';
+  }).join('')+'</w:p>').join('');
+  return zip({
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/document.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="'+ns+'"><w:body>'+pXml+'<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>'
+  });
+}
+// Browser UI.
+const $=id=>document.getElementById(id);let result=null;
+const original=$('original'),revised=$('revised'),mode=$('mode'),color=$('color'),deletions=$('deletions'),output=$('output'),status=$('status');
+function setStatus(message,warning=false){status.textContent=message;status.classList.toggle('warning',warning)}
+function dirty(){for(const x of [original,revised])$(x.id+'-count').textContent=Array.from(x.value).length.toLocaleString()+' characters';result=null;$('copy').disabled=$('download').disabled=true;output.classList.add('empty');output.textContent='Select Compare text to generate the marked revision.';$('stats').textContent='Ready to compare';setStatus('')}
+function render(){
+  document.documentElement.style.setProperty('--red',color.value);$('deleted-legend').hidden=!deletions.checked;if(!result)return;
+  output.replaceChildren();output.classList.remove('empty');
+  const runs=visibleRuns(result,deletions.checked);for(const r of runs){const span=document.createElement('span');span.textContent=r.text;span.style.color=r.type==='equal'?'#000000':color.value;if(r.type==='del')span.style.textDecoration='line-through';output.append(span)}
+  const c=result.counts;$('stats').textContent=`${c.add.toLocaleString()} inserted · ${c.del.toLocaleString()} removed · ${c.equal.toLocaleString()} unchanged non-whitespace units (${mode.value})`+(result.fallback?' · Approximate alignment':'');
+  $('copy').disabled=$('download').disabled=false;
+  setStatus(result.fallback?'Large difference: the unmatched middle was marked as a whole. Try smaller sections.':'Ready to copy or export.',result.fallback);
+}
+function runCompare(){if(!original.value&&!revised.value){setStatus('Enter at least one version to compare.',true);return}result=compareTexts(original.value,revised.value,mode.value);render()}
+for(const x of [original,revised,mode])x.addEventListener(x===mode?'change':'input',dirty);
+color.addEventListener('input',render);deletions.addEventListener('change',render);$('compare').addEventListener('click',runCompare);
+$('example').addEventListener('click',()=>{original.value='This study examines ageism in large language models. The findings suggest that language matters.\n\nWe conducted a preliminary analysis.';revised.value='This study explores cross-linguistic differences in ageism in large language models. The findings suggest that language context matters.\n\nWe conducted an exploratory analysis.';dirty();runCompare()});
+$('swap').addEventListener('click',()=>{[original.value,revised.value]=[revised.value,original.value];dirty()});$('clear').addEventListener('click',()=>{original.value=revised.value='';dirty();original.focus()});
+$('copy').addEventListener('click',async()=>{
+  if(!result)return;const runs=visibleRuns(result,deletions.checked),plain=runs.map(r=>r.text).join(''),html=markup(runs,color.value);
+  try{if(!navigator.clipboard?.write||typeof ClipboardItem!=='function')throw Error('Clipboard unavailable');await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([plain],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);setStatus('Copied with font colors. Paste into Word.');return}catch(_){
+    const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(output);selection.removeAllRanges();selection.addRange(range);
+    const listener=e=>{if(e.clipboardData){e.clipboardData.setData('text/plain',plain);e.clipboardData.setData('text/html',html);e.preventDefault()}};
+    document.addEventListener('copy',listener);let ok=false;try{ok=document.execCommand('copy')}catch(_){}finally{document.removeEventListener('copy',listener)}
+    if(ok){selection.removeAllRanges();setStatus('Copied with font colors. Paste into Word.')}else{setStatus('Text selected. Press Ctrl+C (Windows) or Cmd+C (Mac), then paste with source formatting.',true)}
+  }
+});
+$('download').addEventListener('click',()=>{if(!result)return;const file=makeDocx(visibleRuns(result,deletions.checked),color.value),url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download='marked_revision.docx';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);setStatus('Word export generated.')});
+</script></body></html>
